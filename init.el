@@ -12,6 +12,13 @@
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file 'noerror)
 
+;; Centralize backups and auto-save files
+(setq backup-directory-alist
+      '(("." . "~/.emacs.d/backups/")))
+
+(setq auto-save-file-name-transforms
+      '((".*" "~/.emacs.d/auto-saves/" t)))
+
 ;; Cheatsheet: list every keybinding set via use-package's `:bind` below.
 ;; Auto-generated from the config itself, so it can't go stale.
 (global-set-key (kbd "C-c c h") #'describe-personal-keybindings)
@@ -108,6 +115,25 @@
 
 (use-package cider                    ;; REPL + evaluation, like conjure
   :ensure t)                          ;; entry point: M-x cider-jack-in
+
+;; --- Clojure LSP: built-in eglot + clojure-lsp binary on PATH ---
+;; eglot already maps clojure-mode & friends to "clojure-lsp".
+;; Gives: clj-kondo diagnostics (flymake), gd / xref refs, eldoc,
+;; M-x eglot-rename, M-x eglot-code-actions.
+(use-package eglot
+  :hook (clojure-mode . eglot-ensure))   ;; also covers cljs/cljc (derived modes)
+
+;; Example: leader-key bindings for LSP commands (SPC as leader, normal state).
+;; (evil-set-leader 'normal (kbd "SPC"))
+;; (evil-define-key 'normal eglot-mode-map
+;;   (kbd "<leader>lr") #'eglot-rename
+;;   (kbd "<leader>la") #'eglot-code-actions)
+
+;; Example: easier in-buffer completion than C-M-i (completion-at-point).
+;; Option A: TAB indents, and completes if the line is already indented.
+;; (setq tab-always-indent 'complete)
+;; Option B: a dedicated insert-state key (replaces dabbrev-expand on M-/).
+;; (evil-define-key 'insert 'global (kbd "M-/") #'completion-at-point)
 
 ;; --- PHP Support ---
 ;; (unless (package-installed-p 'php-mode)

@@ -13,3 +13,5 @@ projects
 custom.el
 bookmarks
 eshell
+backups/
+auto-save/
