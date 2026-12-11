@@ -23,6 +23,9 @@
 ;; Auto-generated from the config itself, so it can't go stale.
 (global-set-key (kbd "C-c c h") #'describe-personal-keybindings)
 
+;; Prevent tab-based identation
+(setq-default indent-tabs-mode nil)
+
 ;; Motion plugin - jump by typing chars
 (use-package avy
   :ensure t                          ;; auto-download avy if missing
@@ -109,6 +112,10 @@
   :hook (magit-pre-refresh  . diff-hl-magit-pre-refresh)
   :hook (magit-post-refresh . diff-hl-magit-post-refresh))
 
+;; --- General Lisp Support ---
+(use-package paredit
+  :ensure t)
+
 ;; --- Clojure support ---
 (use-package clojure-mode             ;; teaches Emacs Clojure's syntax
   :ensure t)
@@ -116,11 +123,11 @@
 (use-package cider                    ;; REPL + evaluation, like conjure
   :ensure t)                          ;; entry point: M-x cider-jack-in
 
-;; --- Clojure LSP: built-in eglot + clojure-lsp binary on PATH ---
-;; eglot already maps clojure-mode & friends to "clojure-lsp".
-;; Gives: clj-kondo diagnostics (flymake), gd / xref refs, eldoc,
-;; M-x eglot-rename, M-x eglot-code-actions.
 (use-package eglot
+  ;; --- Clojure LSP: built-in eglot + clojure-lsp binary on PATH ---
+  ;; eglot already maps clojure-mode & friends to "clojure-lsp".
+  ;; Gives: clj-kondo diagnostics (flymake), gd / xref refs, eldoc,
+  ;; M-x eglot-rename, M-x eglot-code-actions.
   :hook (clojure-mode . eglot-ensure))   ;; also covers cljs/cljc (derived modes)
 
 ;; Example: leader-key bindings for LSP commands (SPC as leader, normal state).
@@ -130,10 +137,12 @@
 ;;   (kbd "<leader>la") #'eglot-code-actions)
 
 ;; Example: easier in-buffer completion than C-M-i (completion-at-point).
-;; Option A: TAB indents, and completes if the line is already indented.
-;; (setq tab-always-indent 'complete)
-;; Option B: a dedicated insert-state key (replaces dabbrev-expand on M-/).
-;; (evil-define-key 'insert 'global (kbd "M-/") #'completion-at-point)
+(setq tab-always-indent 'complete)
+
+;; --- Scheme (Guile) Support ---
+(use-package geiser-guile
+  :ensure t)
+(add-hook 'scheme-mode-hook           #'enable-paredit-mode)
 
 ;; --- PHP Support ---
 ;; (unless (package-installed-p 'php-mode)
